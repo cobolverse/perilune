@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0c0e11">
+<title>Perilune — COBOL Lunar Flight Simulator</title>
+<link rel="icon" href="orbit.svg">
+<link rel="stylesheet" href="style.css">
+<script defer src="perilune.js"></script>
+</head>
+<body>
+<header><div class="wrap top">
+<h1><img src="orbit.svg" alt="">PERILUNE</h1>
+<nav aria-label="Workspace">
+<button class="selected" data-tab="deck" data-icon="ship">Flight deck</button>
+<button data-tab="code" data-icon="code">Guidance</button>
+<button data-tab="range" data-icon="grid">Test range</button>
+</nav>
+<div class="right"><span class="engine"><i></i>COBOL <b>→</b> WASM</span>
+<button class="ghost" id="manual" data-icon="book">Flight manual</button></div>
+</div></header>
+<main class="wrap">
+<section id="deck">
+<div class="instrument" id="instrument">
+<div class="scene">
+<canvas id="sky" aria-label="Lunar lander with projected flight path to the landing zone"></canvas>
+<div class="hud">
+<div class="chooser">
+<button id="choose" aria-haspopup="true" aria-expanded="false">
+<span><small id="missionNumber"></small><strong id="missionName"></strong></span><span data-icon="down"></span></button>
+<div id="options" hidden></div>
+</div>
+<div class="met"><small>MISSION TIME</small><span id="clock">T+ 00:00.00</span></div>
+<div class="actions"><small id="status"></small>
+<button id="sound" class="square" aria-label="Enable sound"></button>
+<button id="full" class="square" data-icon="expand" aria-label="Toggle fullscreen"></button>
+</div>
+</div>
+<div class="legend"><button id="predict" aria-pressed="true"><b></b> Predicted path</button></div>
+<div id="message" hidden><small id="summary"></small><h2 id="outcome"></h2><p id="reason"></p>
+<div><button data-icon="rewind" id="back">Back 10 s</button><button class="primary" id="again" data-icon="reset">Fly again</button></div></div>
+</div>
+<div class="transport">
+<button id="play" class="primary"></button>
+<button class="square" data-icon="reset" id="reset" aria-label="Reset flight"></button>
+<div class="scrub"><input type="range" id="timeline" min="0" max="100" value="0" aria-label="Seek flight"><span id="duration"></span></div>
+<button id="speed" title="Cycle flight speed">1×</button>
+<div class="switch"><button id="auto" data-icon="cpu">Autopilot</button><button id="hand" data-icon="stick">Manual</button></div>
+</div>
+<div id="controls" hidden>
+<label>Throttle <kbd>W</kbd><kbd>S</kbd><input id="power" type="range" min="0" max="100" step=".1"><output id="thrust"></output></label>
+<label>Tilt <kbd>A</kbd><kbd>D</kbd><input id="tilt" type="range" min="-40" max="40" step=".1"><output id="degrees"></output></label>
+<button id="level">Level</button>
+</div>
+</div>
+<div class="teleHead"><h2>Flight telemetry</h2><button id="download" data-icon="save">Export CSV</button></div>
+<div class="telemetry" id="telemetry"></div>
+<footer><span><b>COBOLVERSE</b> / PERILUNE 1.0</span><span>20 HZ &nbsp;·&nbsp; LUNAR GRAVITY 1.62 M/S²</span></footer>
+</section>
+<section id="code" hidden>
+<div class="title"><div><small>FLIGHT COMPUTER</small><h2>Guidance</h2></div>
+<div><button id="restore" data-icon="reset">Load original</button><button class="primary" id="apply" data-icon="play">Compile &amp; fly</button></div></div>
+<div class="columns">
+<div class="editor panel">
+<div class="tabs"><button class="selected" data-file="guide">guide.cob</button><button data-file="step">step.cob</button><button data-file="copy">flight.cpy</button><small id="editable">EDITABLE</small></div>
+<div class="source"><pre id="numbers"></pre><pre id="highlight" aria-hidden="true"></pre><textarea id="program" aria-label="COBOL source code" autocomplete="off" spellcheck="false" wrap="off" autocapitalize="off"></textarea></div>
+<div id="compiler" role="status"></div></div>
+<aside>
+<div class="panel"><small>LIVE FORECAST</small><h3 id="preview"></h3><canvas id="plot" height="132"></canvas><div id="metrics"></div></div>
+<div class="panel"><h3>Program the descent</h3><p>Change <code>0.72</code> to <code>1.80</code> in the sink rate. Watch how late braking changes the impact speed.</p>
+<p>Every 50 ms the computer reads the sensors in <code>flight.cpy</code>. Set <code>throttle</code> from 0 to 100 and <code>tilt-deg</code> from −40 to +40. Positive tilt pushes right.</p>
+<p>Compile &amp; fly applies your draft and starts a new flight. The test range runs your draft directly.</p>
+<button id="saveSource" data-icon="save">Save guide.cob</button><button id="wasm" data-icon="save">Save guidance.wasm</button></div>
+</aside></div>
+</section>
+<section id="range" hidden>
+<div class="title"><div><small>DISPERSION ANALYSIS</small><h2>Test range</h2></div><button id="run" class="primary" data-icon="play">Run 100 flights</button></div>
+<div class="columns test">
+<div class="panel trials"><div class="line"><h3 id="rangeTitle"></h3><small>100 TRIALS</small></div>
+<div class="matrix"><span>FASTER DESCENT &nbsp; ← &nbsp; APPROACH &nbsp; → &nbsp; SLOWER</span><div id="grid"></div></div>
+<div class="axis">WEAKER &nbsp; ← &nbsp; ENGINE &nbsp; → &nbsp; STRONGER</div></div>
+<aside>
+<div class="panel"><small>SOFT LANDINGS</small><h2 id="rate"></h2><div id="counts"></div></div>
+<div class="panel"><small id="trial"></small><h3 id="trialResult"></h3><div id="info"></div><button class="primary" id="watch" data-icon="play">Fly this trial</button></div>
+<p>Each column varies thrust (±20%), dry mass (∓8%) and propellant (±18%). Rows change vertical and lateral speed by up to 12 and 5 m/s. Select a cell to inspect the outcome.</p>
+</aside></div>
+</section>
+</main>
+<dialog id="help"><div class="line"><small>PERILUNE &nbsp; / &nbsp; OPERATOR'S GUIDE</small><button id="close" class="square" data-icon="close" aria-label="Close"></button></div>
+<h2>Land on the Moon</h2>
+<p>Pick a mission in the upper left. Begin descent to watch the COBOL autopilot fly. The dotted path predicts the future under the current controls. The solid line shows your flight so far.</p>
+<h3>Touchdown limits</h3>
+<div class="spec"><span>Distance from target</span><b>≤ 15 m</b><span>Vertical speed</span><b>≤ 2.5 m/s</b><span>Lateral speed</span><b>≤ 1 m/s</b><span>Tilt from upright</span><b>≤ 8°</b></div>
+<h3>Take over</h3>
+<p>Drag the timeline in either direction to pause at any frame. Switch to Manual to branch from there. Adjust thrust with W/S or ↑/↓ and tilt with A/D or ←/→. Use Level to straighten up. Space plays or pauses. Click the speed to cycle through 1×, 2×, 4× and ½×.</p>
+<p>The horizontal and vertical scales adjust independently. The lander and beacon are enlarged. Contact occurs at zero altitude over an ideal flat surface. The simulation stops after three minutes.</p>
+<h3>Inside the computer</h3>
+<p>Both the autopilot and the dynamics run as WebAssembly compiled locally from COBOL. Guidance accepts COMP-2 fields, COMPUTE, MOVE, IF / ELSE / END-IF, arithmetic and the functions ABS, MIN, MAX, SQRT, SIN, COS and ATAN. Keep the program header and COPY statement intact. Only the actuator commands and local variables are writable.</p>
+<p>The test range runs the editable draft over 100 different initial conditions. Try Shackleton for a challenge. Edits stay in this tab until you reload. Export CSV saves the entire current flight including the forecast.</p>
+</dialog>
+</body></html>

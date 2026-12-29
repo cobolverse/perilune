@@ -1,0 +1,15 @@
+{
+  "name": "perilune",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {"node": ">=20"},
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "test": "node --test test/simulator.test.mjs",
+    "native": "node tools/native.mjs",
+    "validate": "npm run build && npm test && npm run native",
+    "bench": "node test/bench.mjs",
+    "start": "node tools/serve.mjs"
+  }
+}

@@ -1,0 +1,21 @@
+name: perilune
+summary: Editable COBOL lunar descent computer compiled to WebAssembly
+entry: site/index.html
+commands:
+  build: npm run build
+  test: npm test
+  validate: npm run validate
+  portable: node tools/portable.mjs
+components:
+  guidance: cobol/guide.cob
+  physics: cobol/step.cob
+  record: cobol/flight.cpy
+  compiler: src/compiler.mjs
+  simulator: src/flight.mjs
+  renderer: src/view.mjs
+generated:
+  - site/perilune.js
+  - build/
+oracle:
+  tool: GnuCOBOL
+  absolute_tolerance: 0.00001
